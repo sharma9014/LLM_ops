@@ -40,6 +40,6 @@ def load_and_clean_transcripts(old_dir:Path | str,
         
 
 if __name__ == "__main__":
-    REPO_ROOT = Path(__file__).parent.parent
+    REPO_ROOT = Path(__file__).resolve().parent.parent
     load_and_clean_transcripts(old_dir=REPO_ROOT / "data" / "raw", 
                                new_dir= REPO_ROOT / "data" / "processed")
