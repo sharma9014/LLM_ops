@@ -9,6 +9,9 @@ from langgraph.graph import StateGraph, START, END
 import os
 from typing import TypedDict
 from langchain_core.output_parsers import StrOutputParser
+from dotenv import load_dotenv
+
+load_dotenv()
 
 #load document directory
 
@@ -17,15 +20,11 @@ PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 VECTOR_STORE = ROOT_DIR / "saved-embeddings"
 
 #load model
-chat_model = ChatOpenAI(model="gemini-3.5-flash",
-                        openai_api_key = os.getenv("OPENROUTER_API_KEY"),
-                        openai_api_base="https://openrouter.ai/api/v1")
+chat_model = ChatOpenAI(model="gpt-5-mini")
 
 #embedder
 embedder = OpenAIEmbeddings(model="text-embedding-3-small",
-                            api_key=os.getenv("OPENROUTER_API_KEY"),
-                            base_url="https://openrouter.ai/api/v1",
-                            dimensions=1536)
+                            dimensions=1024)
 
 chunk_size = 300
 chunk_overlap = 30
@@ -78,10 +77,8 @@ class RAGState(TypedDict):
 
 
 def retrive(state:RAGState) -> dict:
-    print("retriving docs")
     query = state["query"]
     retrived_docs = retriver.invoke(query)
-
     context = "\n\n".join([doc.page_content for doc in retrived_docs])
     return {"context":context,
             "retrived_docs":retrived_docs}
@@ -99,7 +96,7 @@ def augmentation(state:RAGState) -> dict:
     return {"prompt":prompt}
 
 def generation(state:RAGState) -> dict:
-    query = state["userQuery"]
+    query = state["query"]
     context = state["context"]
     prompt = state["prompt"]
 
