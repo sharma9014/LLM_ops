@@ -1,0 +1,43 @@
+from deepeval.dataset.dataset import EvaluationDataset
+from deepeval.test_case.llm_test_case import LLMTestCase
+from pathlib import Path
+from app.RAG_Workflow import graph
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def generate_eval_dataset():
+    ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+    GOLDENS_DATASET_DIR = ROOT_DIR / "data" / "golden-dataset"
+    EVAL_DATASET_DIR = ROOT_DIR / "data" / "eval-dataset"
+
+    EVAL_DATASET_DIR.mkdir(parents=True, exist_ok=True)
+
+    # load 
+    golden_dataset = EvaluationDataset()
+    golden_dataset.add_goldens_from_json_file(file_path=GOLDENS_DATASET_DIR / "golden_dataset_final.json")
+
+    evaluation_dataset = EvaluationDataset()
+
+    for index, golden in enumerate(golden_dataset.goldens,1):
+        final_state = graph.invoke({"query": golden.input})
+        print(f"response is: {final_state.get('response')} and retrived doc list is: {final_state.get('retrived_docs')}")
+        test_case = LLMTestCase(
+            input=golden.input,
+            actual_output=final_state.get("response"),
+            expected_output=golden.expected_output,
+            retrieval_context=[doc.page_content for doc in final_state.get("retrived_docs")])
+
+        evaluation_dataset.add_test_case(test_case)
+
+
+    evaluation_dataset.save_as(file_type="json",
+                               directory=EVAL_DATASET_DIR.as_posix(),
+                               file_name="eval_dataset_final",
+                               include_test_cases=True)
+
+if __name__ == "__main__":
+    print("Generating Evaluation Dataset...")
+    generate_eval_dataset()
+
+    
