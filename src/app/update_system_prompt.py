@@ -9,6 +9,6 @@ langfuse = get_client()
 
 langfuse.update_prompt(
     name="rag_app_system_prompt",
-    version=1,
+    version=None,
     new_labels=["production"]
 )

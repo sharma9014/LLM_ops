@@ -6,7 +6,8 @@ load_dotenv()
 langfuse = get_client()
 
 system_prompt = langfuse.get_prompt(name="rag_app_system_prompt",
-                                    type="text")
+                                    type="text",
+                                    label="staging")
 
 print(system_prompt.prompt)
 print(system_prompt.config)

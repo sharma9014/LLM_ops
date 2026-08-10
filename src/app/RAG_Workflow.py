@@ -10,6 +10,7 @@ import os
 from typing import TypedDict
 from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
+from langfuse import get_client
 
 load_dotenv()
 
@@ -28,6 +29,12 @@ embedder = OpenAIEmbeddings(model="text-embedding-3-small",
 
 chunk_size = 300
 chunk_overlap = 30
+
+langfuse = get_client()
+
+system_prompt = langfuse.get_prompt(name="rag_app_system_prompt",
+                                    type="text",
+                                    label="staging")
 
 def upsert_document(chunk_size:int,chunk_overlap:int):
     #directory loader
@@ -83,14 +90,9 @@ def retrive(state:RAGState) -> dict:
     return {"context":context,
             "retrived_docs":retrived_docs}
 
-system_prompt = """You are a helpful assistant. Answer the user query
-based on the given context only. If you do not know the answer
-say I don't know. Do not add any preamble to the response.
-Always try to answer in simple language. make sure your answer sticks to the input and the available context,
-and be factually correct"""
 
 def augmentation(state:RAGState) -> dict:
-    prompt = ChatPromptTemplate.from_messages([("system",system_prompt),
+    prompt = ChatPromptTemplate.from_messages([("system",system_prompt.prompt),
                                                ("human","context:{context}\n\n query:{query}")])
 
     return {"prompt":prompt}
