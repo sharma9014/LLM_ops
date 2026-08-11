@@ -15,9 +15,17 @@ from dotenv import load_dotenv
 from deepeval.evaluate.configs import AsyncConfig, DisplayConfig
 from pathlib import Path
 
+from config.config_validator import param_config
+
+# load the evaluation params
+evaluation_params = param_config.evaluation
+async_params = evaluation_params.async_config
+display_params = evaluation_params.display_config
+evaluation_dataset_params = param_config.evaluation_dataset
+
 load_dotenv()
 
-model = "gpt-5-mini"
+model = evaluation_params.judge_llm
 
 contextual_relevance = ContextualRelevancyMetric(verbose_mode=True,model=model)
 contextual_recall = ContextualRecallMetric(verbose_mode=True,model=model)
@@ -39,7 +47,7 @@ def evaluate_rag_app():
     EVAL_DATASET_DIR = ROOT_DIR / "data" / "eval-dataset"
     evaluation_dataset = EvaluationDataset()
     evaluation_dataset.add_test_cases_from_json_file(
-            file_path=EVAL_DATASET_DIR / "eval_dataset_final.json",
+            file_path=(EVAL_DATASET_DIR / evaluation_dataset_params.evaluation_dataset_filename).with_suffix(".json"),
             input_key_name="input",
             actual_output_key_name="actual_output",
             expected_output_key_name="expected_output",
@@ -49,9 +57,9 @@ def evaluate_rag_app():
 
     config = AsyncConfig(throttle_value=3,
                          max_concurrent=5)
-    display_config = DisplayConfig(results_folder=ROOT_DIR / "report" / "evaluation_results",
+    display_config = DisplayConfig(results_folder=(ROOT_DIR / "report" / display_params.results_folder).as_posix(),
                                    file_type="md",
-                                   file_output_dir = ROOT_DIR / "report"  / "evaluation_report",)
+                                   file_output_dir = (ROOT_DIR / "report"  / display_params.report_dir).as_posix())
 
     metrics = [contextual_relevance, 
                contextual_recall, 

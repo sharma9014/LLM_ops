@@ -5,6 +5,10 @@ from pathlib import Path
 from deepeval.models import OpenRouterModel
 import os
 from dotenv import load_dotenv
+from config.config_validator import param_config
+
+# load golden dataset params
+golden_params = param_config.golden_dataset
 
 load_dotenv()
 
@@ -20,42 +24,48 @@ def generate_golden_dataset():
         path = Path(dir_path)
         return [file.as_posix() for file in path.glob("*.txt") if file.is_file()]
 
+    filtration_param = golden_params.filtration_config
+
     filtration_config = FiltrationConfig(
-        synthetic_input_quality_threshold=0.6,
-        max_quality_retries=2,
-        critic_model="gpt-5-mini",
+        synthetic_input_quality_threshold=filtration_param.max_goldens_per_context,
+        max_quality_retries=filtration_param.max_quality_retries,
+        critic_model=filtration_param.dataset_model,
     )
+
+    evolution_param = golden_params.evolution_config 
 
     evolution_config = EvolutionConfig(
         num_evolutions=2,
         evolutions={
-            Evolution.MULTICONTEXT: 0.1,
-            Evolution.CONCRETIZING: 0.3,
-            Evolution.CONSTRAINED: 0.4,
-            Evolution.COMPARATIVE: 0.2
+            Evolution.MULTICONTEXT: evolution_param.evolutions["multicontext"],
+            Evolution.CONCRETIZING: evolution_param.evolutions["concretizing"],
+            Evolution.CONSTRAINED: evolution_param.evolutions["constrained"],
+            Evolution.COMPARATIVE: evolution_param.evolutions["comparative"]
         }
     )
 
+    context_construction_param = golden_params.context_construction_config
+
     context_construction_config = ContextConstructionConfig(
         critic_model="gpt-5.4-mini",
-        max_contexts_per_document=1,
-        context_quality_threshold=0.7,
-        max_retries=2,
-        chunk_size=300,
-        chunk_overlap=30)
+        max_contexts_per_document=context_construction_param.max_contexts_per_document,
+        context_quality_threshold=context_construction_param.context_threshold,
+        max_retries=context_construction_param.max_context_retries,
+        chunk_size=context_construction_param.context_chunk_size,
+        chunk_overlap=context_construction_param.context_chunk_overlap)
 
-    synthesizer = Synthesizer(model="gpt-5.4-mini",
+    synthesizer = Synthesizer(model=golden_params.dataset_model,
                               filtration_config=filtration_config,
                               evolution_config=evolution_config)
 
     goldens = synthesizer.generate_goldens_from_docs(
         document_paths=get_document_paths(PROCESSED_TRANSCRIPTS_DIR),
-        max_goldens_per_context=1, 
+        max_goldens_per_context=golden_params.max_goldens_per_context, 
         context_construction_config=context_construction_config)
 
     synthesizer.save_as(file_type="json", 
                         directory= GOLDEN_DATASET_DIR.as_posix(), 
-                        file_name="golden_dataset_final")
+                        file_name=golden_params.golden_dataset_filename)
 
 if __name__ == "__main__":
     print("Generating Golden Dataset...")

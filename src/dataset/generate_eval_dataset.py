@@ -3,6 +3,11 @@ from deepeval.test_case.llm_test_case import LLMTestCase
 from pathlib import Path
 from app.RAG_Workflow import graph
 from dotenv import load_dotenv
+from config.config_validator import param_config
+
+# load evaluation dataset params
+evaluation_dataset_params = param_config.evaluation_dataset
+golden_dataset_params = param_config.golden_dataset
 
 load_dotenv()
 
@@ -15,7 +20,7 @@ def generate_eval_dataset():
 
     # load 
     golden_dataset = EvaluationDataset()
-    golden_dataset.add_goldens_from_json_file(file_path=GOLDENS_DATASET_DIR / "golden_dataset_final.json")
+    golden_dataset.add_goldens_from_json_file(file_path=GOLDENS_DATASET_DIR / golden_dataset_params.golden_dataset_filename).with_suffix(".json")
 
     evaluation_dataset = EvaluationDataset()
 
@@ -33,7 +38,7 @@ def generate_eval_dataset():
 
     evaluation_dataset.save_as(file_type="json",
                                directory=EVAL_DATASET_DIR.as_posix(),
-                               file_name="eval_dataset_final",
+                               file_name=evaluation_dataset_params.evaluation_dataset_filename,
                                include_test_cases=True)
 
 if __name__ == "__main__":

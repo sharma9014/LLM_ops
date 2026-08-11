@@ -11,6 +11,9 @@ from typing import TypedDict
 from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
 from langfuse import get_client
+from config.config_validator import params_config
+
+app_params = params_config.rag_app
 
 load_dotenv()
 
@@ -21,20 +24,20 @@ PROCESSED_DIR = ROOT_DIR / "data" / "processed"
 VECTOR_STORE = ROOT_DIR / "saved-embeddings"
 
 #load model
-chat_model = ChatOpenAI(model="gpt-5-mini")
+chat_model = ChatOpenAI(model=app_params.llm)
 
 #embedder
-embedder = OpenAIEmbeddings(model="text-embedding-3-small",
-                            dimensions=1024)
+embedder = OpenAIEmbeddings(model=app_params.embedding_model,
+                            dimensions=app_params.embedding_dimensions)
 
-chunk_size = 300
-chunk_overlap = 30
+chunk_size = app_params.chunk_size
+chunk_overlap = app_params.chunk_overlap
 
 langfuse = get_client()
 
 system_prompt = langfuse.get_prompt(name="rag_app_system_prompt",
                                     type="text",
-                                    label="staging")
+                                    label=app_params.prompt_label)
 
 def upsert_document(chunk_size:int,chunk_overlap:int):
     #directory loader
@@ -46,13 +49,13 @@ def upsert_document(chunk_size:int,chunk_overlap:int):
     docs = loader.load()
 
     # chunking
-    chunker = RecursiveCharacterTextSplitter.from_tiktoken_encoder(encoding_name="o200k_base",
+    chunker = RecursiveCharacterTextSplitter.from_tiktoken_encoder(encoding_name=app_params.tokenizer_encoding,
                                                                   chunk_size=chunk_size,
                                                                   chunk_overlap=chunk_overlap)
     chunks = chunker.split_documents(docs)
 
     #Vector store
-    vector = Chroma(collection_name="rag_demo",
+    vector = Chroma(collection_name=app_params.collection_name,
                     embedding_function=embedder,
                     persist_directory=VECTOR_STORE.as_posix())
     
@@ -61,7 +64,7 @@ def upsert_document(chunk_size:int,chunk_overlap:int):
     return vector
 
 def load_Knowledge_Base():
-    vs = Chroma(collection_name="rag_demo",
+    vs = Chroma(collection_name=app_params.collection_name,
                 embedding_function=embedder,
                 persist_directory=VECTOR_STORE.as_posix())
     return vs
@@ -71,8 +74,8 @@ if VECTOR_STORE.exists():
 else:
     vs = upsert_document(chunk_size=chunk_size,chunk_overlap=chunk_overlap)
 
-retriver = vs.as_retriever(search_type="similarity",
-                           search_kwargs={"k":3})
+retriver = vs.as_retriever(search_type=app_params.search_type,
+                           search_kwargs={"k":app_params.k})
 
 
 class RAGState(TypedDict):
