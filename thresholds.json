@@ -6,5 +6,13 @@
         "Faithfulness": 0.011547005383792462,
         "Answer Relevancy": 0.05567764362830022,
         "Correctness ": 0.01527525231651948
+    },
+    "historical_threshold": {
+        "Contextual Relevancy": 0.0369684550213647,
+        "Contextual Recall": 0.040414518843273836,
+        "Contextual Precision": 0.025000000000000022,
+        "Faithfulness": 0.024494897427831803,
+        "Answer Relevancy": 0.020615528128088322,
+        "Correctness ": 0.024999999999999974
     }
 }

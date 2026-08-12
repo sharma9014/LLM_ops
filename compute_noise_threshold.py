@@ -13,11 +13,11 @@ def save_thresholds(json_path,stds):
     if json_path.exists():
         with open(json_path,"r") as file:
             thresholds = json.load(file).get("noise_threshold")
-            regression_thresholds = json.load(file).get("regression_threshold")
-    else:
-        thresholds = {}
-        thresholds["noise_threshold"] = stds
-        #thresholds["regression_threshold"] = regression_thresholds
+            historical_thresholds = json.load(file).get("historical_threshold",None)
+    
+    thresholds = {}
+    thresholds["noise_threshold"] = stds
+    #thresholds["historical_thresholds"] = historical_thresholds
 
     with open(json_path,"w") as file:
         json.dump(thresholds,file,indent=4)
@@ -29,7 +29,7 @@ def calculate_noise_threshold(metrics:list[dict[str,float]]):
         metric_name = list(metric.keys())
         metric_value = list(metric.values())
 
-        all_metric.append(list(metric_value))
+        all_metric.append(metric_value)
     
     metric_name = list(metric_name)
 
