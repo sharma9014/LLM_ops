@@ -7,6 +7,9 @@ import json
 from langfuse import get_client
 from typing import Literal
 import mlflow
+import dagshub
+import json
+from mlflow_utils import log_run_info
 
 load_dotenv()
 
@@ -88,16 +91,20 @@ def return_code_files():
     return [file.as_posix() for file in [app_code_path,eval_data_path,golden_data_path,evaluation_path]]
 
 if __name__ == "__main__":
+    # set dagshub
+
+    dagshub.init(repo_owner='sharma9014', repo_name='LLM_ops', mlflow=True)
+
     # set tracking uri
 
-    mlflow.set_tracking_uri("http://127.0.0.1:5000")
+    mlflow.set_tracking_uri("https://dagshub.com/sharma9014/LLM_ops.mlflow")
 
     # set experiment name
 
     mlflow.set_experiment("rag-app-exp")
 
     # ------ do the logging -----
-
+with mlflow.start_run() as run:
     # get all params
 
     all_params = param_config.model_dump()
@@ -155,4 +162,12 @@ if __name__ == "__main__":
     for code_file in code_files:
         mlflow.log_artifact(code_file,"code")
 
+    # set tags
+    mlflow.set_tag("phase","historical_threshold")
 
+    # track run id
+    run_id = run.info.run_id
+    run_name = run.info.run_name
+
+    # save in JSON file
+    log_run_info(run_name=run_name,run_id=run_id)
