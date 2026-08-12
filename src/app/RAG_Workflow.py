@@ -11,9 +11,9 @@ from typing import TypedDict
 from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
 from langfuse import get_client
-from config.config_validator import params_config
+from config.config_validator import param_config
 
-app_params = params_config.rag_app
+app_params = param_config.rag_app
 
 load_dotenv()
 

@@ -20,7 +20,8 @@ def generate_eval_dataset():
 
     # load 
     golden_dataset = EvaluationDataset()
-    golden_dataset.add_goldens_from_json_file(file_path=GOLDENS_DATASET_DIR / golden_dataset_params.golden_dataset_filename).with_suffix(".json")
+    file = (GOLDENS_DATASET_DIR / golden_dataset_params.golden_dataset_filename).with_suffix(".json")
+    golden_dataset.add_goldens_from_json_file(file_path=file)
 
     evaluation_dataset = EvaluationDataset()
 
