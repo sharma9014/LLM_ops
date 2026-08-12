@@ -20,4 +20,3 @@ def load_config(param_path: Path | str):
         return params_config
 
 param_config = load_config(PARAMS_PATH)
-pprint.pprint(param_config.model_dump)

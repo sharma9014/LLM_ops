@@ -27,7 +27,6 @@ def generate_eval_dataset():
 
     for index, golden in enumerate(golden_dataset.goldens,1):
         final_state = graph.invoke({"query": golden.input})
-        print(f"response is: {final_state.get('response')} and retrived doc list is: {final_state.get('retrived_docs')}")
         test_case = LLMTestCase(
             input=golden.input,
             actual_output=final_state.get("response"),

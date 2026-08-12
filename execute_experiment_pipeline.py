@@ -25,13 +25,19 @@ def flatten_params(param_dict: dict) -> dict:
 
     return config_dict
 
-def get_latest_result(path: Path | str):
-    files = path.glob("*json")
-    filenames = []
+def get_latest_results(dir_path: Path | str, pattern: str):
+    if isinstance(dir_path, str):
+        dir_path = Path(dir_path)
+    
+    if not dir_path.is_dir():
+        raise ValueError("Provided path is not a directory")
 
+    filenames = []
+    
+    files = dir_path.glob(pattern)
     for file in files:
         filenames.append(file.stem)
-
+        
     return max(filenames)
 
 def get_metrics_from_results(results_json) -> dict:
@@ -75,8 +81,8 @@ def load_artifact_name(artifact_type: Literal["eval-dataset","golden-dataset"], 
 def return_code_files():
     code_file_path = ROOT_DIR / "src"
     app_code_path = code_file_path / "app" / "rag_workflow.py"
-    eval_data_path = code_file_path / "app" / "DataSet" / "generate_eval_dataset.py"
-    golden_data_path = code_file_path / "app" / "DataSet" / "Generate_Goldens.py"
+    eval_data_path = code_file_path  / "DataSet" / "generate_eval_dataset.py"
+    golden_data_path = code_file_path / "DataSet" / "Generate_Goldens.py"
     evaluation_path = code_file_path / "app" / "Application_evaluation" / "evaluate_rag_app.py"
 
     return [file.as_posix() for file in [app_code_path,eval_data_path,golden_data_path,evaluation_path]]
@@ -88,7 +94,7 @@ if __name__ == "__main__":
 
     # set experiment name
 
-    mlflow.set_experiment("rag-app")
+    mlflow.set_experiment("rag-app-exp")
 
     # ------ do the logging -----
 
@@ -107,21 +113,26 @@ if __name__ == "__main__":
 
     # paths for file
 
-    result_dir = ROOT_DIR / "report" / "evaluation_result"
+    result_dir = ROOT_DIR / "report" / "evaluation_results"
     report_dir = ROOT_DIR / "report" / "evaluation_report"
 
-    # get latest files after eval pipeline
-    result_file = (result_dir / get_latest_result(result_dir)).as_posix() + ".json"
-    report_file = (result_dir / get_latest_result(report_dir)).as_posix() + ".md"
+    print(f"resulted dir is path :  {result_dir}")
 
-    # log the result
-    mlflow.log_artifact(report_file,"results")
-    mlflow.log_artifact(result_file,"reports")
+    # get the latest files after eval pipeline
+    latest_results_filename = get_latest_results(result_dir, "*.json")
+    latest_report_filename = get_latest_results(report_dir, "*.md")
+
+    results_file = (result_dir / latest_results_filename).with_suffix(".json").as_posix()
+    report_file = (report_dir / latest_report_filename).with_suffix(".md").as_posix()
+    
+    # log the evaluation results
+    mlflow.log_artifact(results_file, "results")
+    mlflow.log_artifact(report_file, "reports")
 
     #log the metrics
 
-    metrics = get_metrics_from_results(report_file)
-    mlflow.log_metric(metrics)
+    metrics = get_metrics_from_results(results_file)
+    mlflow.log_metrics(metrics)
 
     # log the system prompt
     system_prompt = import_system_prompt(label=param_config.rag_app.prompt_label)
@@ -142,6 +153,6 @@ if __name__ == "__main__":
     code_files = return_code_files()
 
     for code_file in code_files:
-        mlflow.log_artifact(code_files,"code")
+        mlflow.log_artifact(code_file,"code")
 
 
