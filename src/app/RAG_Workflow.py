@@ -12,6 +12,8 @@ from langchain_core.output_parsers import StrOutputParser
 from dotenv import load_dotenv
 from langfuse import get_client
 from config.config_validator import param_config
+from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
+from langchain_classic.retrievers.document_compressors import LLMChainExtractor
 
 app_params = param_config.rag_app
 
@@ -74,8 +76,24 @@ if VECTOR_STORE.exists():
 else:
     vs = upsert_document(chunk_size=chunk_size,chunk_overlap=chunk_overlap)
 
-retriver = vs.as_retriever(search_type=app_params.search_type,
-                           search_kwargs={"k":app_params.k})
+def get_retriever():
+
+    retriever = vs.as_retriever(search_type=app_params.search_type,
+                                search_kwargs={"k":app_params.k})
+
+    if app_params.contextual_compression:
+        # compressor
+        compression_llm = ChatOpenAI(model=app_params.compression_llm)
+        compressor = LLMChainExtractor.from_llm(compression_llm)
+        
+        # compression retriever
+        compression_retriever = ContextualCompressionRetriever(
+            base_compressor=compressor,
+            base_retriever=retriever
+        )
+        return compression_retriever
+    
+    return retriever
 
 
 class RAGState(TypedDict):
@@ -88,7 +106,7 @@ class RAGState(TypedDict):
 
 def retrive(state:RAGState) -> dict:
     query = state["query"]
-    retrived_docs = retriver.invoke(query)
+    retrived_docs = get_retriever().invoke(query)
     context = "\n\n".join([doc.page_content for doc in retrived_docs])
     return {"context":context,
             "retrived_docs":retrived_docs}

@@ -5,7 +5,7 @@ import dagshub
 
 # set path for json file
 
-ROOT_DIR = Path(__file__).parent
+ROOT_DIR = Path(__file__).parent.parent
 
 JSON_FILE_PATH = ROOT_DIR/ "historical_runs.json"
 
@@ -43,6 +43,17 @@ def get_metrics_from_runs(tag_name:str, experiment_id:str):
         all_metrics.append(metrics_dict)
 
     return all_metrics
+
+def get_metrics_from_stage(experiment_id:str,stage_name:str):
+    run = mlflow.search_runs(experiment_ids=experiment_id,
+                             filter_string=f"tags.stage = '{stage_name}'",
+                             output_format="list")
+
+    metrics = run[0].data.metrics
+    return metrics
+
   
-    #mlflow.search_runs()
-#print(get_metrics_from_runs(tag_name="noise_threshold",experiment_id=experiment_id))
+def get_run_info(run_id:str):
+    run = mlflow.get_run(run_id=run_id)
+    metrics = run.data.metrics
+    return metrics

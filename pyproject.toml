@@ -24,4 +24,4 @@ llops-practice = "llops_practice:main"
 requires = ["uv_build>=0.12.0,<0.13.0"]
 build-backend = "uv_build"
 
-packages = ["src/app", "src/DataSet", "src/metric_evaluation", "src/config", "src/Applicarion_evaluation", "src/utils"]
+packages = ["src/app", "src/DataSet", "src/metric_evaluation", "src/config", "src/Applicarion_evaluation", "src/utils", "test"]

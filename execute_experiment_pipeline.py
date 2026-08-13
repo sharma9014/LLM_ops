@@ -9,7 +9,7 @@ from typing import Literal
 import mlflow
 import dagshub
 import json
-from mlflow_utils import log_run_info
+from utils.mlflow_utils import log_run_info
 
 load_dotenv()
 

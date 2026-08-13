@@ -27,9 +27,9 @@ def generate_golden_dataset():
     filtration_param = golden_params.filtration_config
 
     filtration_config = FiltrationConfig(
-        synthetic_input_quality_threshold=filtration_param.max_goldens_per_context,
+        synthetic_input_quality_threshold=filtration_param.filtration_threshold,
         max_quality_retries=filtration_param.max_quality_retries,
-        critic_model=filtration_param.dataset_model,
+        critic_model=filtration_param.filtration_critic_model,
     )
 
     evolution_param = golden_params.evolution_config 
