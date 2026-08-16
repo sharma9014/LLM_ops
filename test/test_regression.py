@@ -18,10 +18,9 @@ def get_latest_historical_runid(json_path: Path | str):
 
     if json_path.exists():
         with open(json_path,"r") as file:
+            print("fetching run_id")
             file_data = json.load(file)
-
             run_id = file_data[-1]["run_id"]
-
             return run_id
 
 def load_thresholds(type:Literal["noise_threshold","historical_threshold"], 
@@ -31,9 +30,9 @@ def load_thresholds(type:Literal["noise_threshold","historical_threshold"],
 
     if json_path.exists():
         with open(json_path,"r") as file:
+            print("fetching thresholds")
             file_data = json.load(file)
             thresholds = file_data[type]
-
             return thresholds
 
 
