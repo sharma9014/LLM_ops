@@ -936,6 +936,15 @@ wheels = [
 ]
 
 [[package]]
+name = "defusedxml"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
+]
+
+[[package]]
 name = "diff-match-patch"
 version = "20241021"
 source = { registry = "https://pypi.org/simple" }
@@ -1633,6 +1642,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/10/75/762e2e872c83b8d5ba9b7ee8fafa99dd2a7a2096e8187a2a1049d5153e05/guardrails_ai_prompt_injection_detector-0.0.2.tar.gz", hash = "sha256:93b7b99b4a1b2d56813b2efb9c998b3b53ddc132ed1b3eda1a110f78ba0a2a7a", size = 5682, upload-time = "2026-07-03T19:07:38.936Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cf/14/777b1c3262287c9cfa1f91022cc0cc021043bdf2afb5434e768dd53df0bf/guardrails_ai_prompt_injection_detector-0.0.2-py3-none-any.whl", hash = "sha256:ed30585c1542d171c46e52c499ffa1c1675f37679e04b3576958de7d4a784f01", size = 5551, upload-time = "2026-07-03T19:07:37.658Z" },
+]
+
+[[package]]
+name = "guardrails-ai-provenance-embeddings"
+version = "0.0.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "guardrails-ai" },
+    { name = "nltk" },
+    { name = "numpy" },
+    { name = "sentence-transformers" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/39/c0/2f769df4394ff934cf6722af456c2504e0a7541c4a6e667e66dbe633c6b2/guardrails_ai_provenance_embeddings-0.0.2.tar.gz", hash = "sha256:7613959c3f9e5bf78ede8c248217549471d9ca2d6aa5b6cbe88cf2f9b0b072d6", size = 7578, upload-time = "2026-07-03T23:00:04.637Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3d/03/8b45d867e36c2839ff07ac0a502284436e90177c0f02f4e267cff03ab746/guardrails_ai_provenance_embeddings-0.0.2-py3-none-any.whl", hash = "sha256:ade6e6df3c6c00ad5cb14911be02b44c6c877c9660d6ef81157f4228cb820141", size = 7173, upload-time = "2026-07-03T23:00:03.152Z" },
 ]
 
 [[package]]
@@ -2488,6 +2512,7 @@ dependencies = [
     { name = "guardrails-ai-bias-check" },
     { name = "guardrails-ai-detect-jailbreak" },
     { name = "guardrails-ai-prompt-injection-detector" },
+    { name = "guardrails-ai-provenance-embeddings" },
     { name = "guardrails-ai-redundant-sentences" },
     { name = "langchain" },
     { name = "langchain-chroma" },
@@ -2507,6 +2532,7 @@ requires-dist = [
     { name = "guardrails-ai-bias-check", specifier = ">=0.3.1" },
     { name = "guardrails-ai-detect-jailbreak", specifier = ">=0.1.6" },
     { name = "guardrails-ai-prompt-injection-detector", specifier = ">=0.0.2" },
+    { name = "guardrails-ai-provenance-embeddings", specifier = ">=0.0.2" },
     { name = "guardrails-ai-redundant-sentences", specifier = ">=0.1.0" },
     { name = "langchain", specifier = ">=1.3.14" },
     { name = "langchain-chroma", specifier = ">=1.1.0" },
@@ -3113,6 +3139,22 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/6a/51/63fe664f3908c97be9d2e4f1158eb633317598cfa6e1fc14af5383f17512/networkx-3.6.1.tar.gz", hash = "sha256:26b7c357accc0c8cde558ad486283728b65b6a95d85ee1cd66bafab4c8168509", size = 2517025, upload-time = "2025-12-08T17:02:39.908Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9e/c9/b2622292ea83fbb4ec318f5b9ab867d0a28ab43c5717bb85b0a5f6b3b0a4/networkx-3.6.1-py3-none-any.whl", hash = "sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762", size = 2068504, upload-time = "2025-12-08T17:02:38.159Z" },
+]
+
+[[package]]
+name = "nltk"
+version = "3.10.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "defusedxml" },
+    { name = "joblib" },
+    { name = "regex" },
+    { name = "tqdm" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/e6/fe51d2bb1a3b446f59c5c8165999a9fee208bc346af90a7cbf7657bc0d75/nltk-3.10.3.tar.gz", hash = "sha256:bb9327a461c3811c2fa4900e03840401f2126adfb30c0072827c433bd2444ea4", size = 5137152, upload-time = "2026-08-12T23:46:37.258Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/6d/ebd2af4640b12168fdf0cb74b6118df2f32a2f62ec7e0c06fbfd80706639/nltk-3.10.3-py3-none-any.whl", hash = "sha256:ff9598a8e20518ee0d557745890cc4435b9578489e2dcbc69c4f81fa060caf7c", size = 1798643, upload-time = "2026-08-12T23:44:13.478Z" },
 ]
 
 [[package]]
@@ -5011,6 +5053,26 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/b3/86b431fe7002ba006c08b8559d2ad78e1153bfc515a453cc96d2f55a2c40/sentence_splitter-1.4.tar.gz", hash = "sha256:3d1d773d07cc733ca2955aa87d0fa1c0a7274c6bdeec1daac5c5e92efb512f63", size = 30607, upload-time = "2019-01-14T17:11:25.388Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4a/ae/3bd609c760d57849d7ddf223762f1881f3c4df6467f4eadb3a33652b7e0d/sentence_splitter-1.4-py2.py3-none-any.whl", hash = "sha256:5645a3ad9c348e4287f4bc73bd573d92dccd4139042fddd51fff0591f1376763", size = 44998, upload-time = "2019-01-14T17:11:23.974Z" },
+]
+
+[[package]]
+name = "sentence-transformers"
+version = "5.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "huggingface-hub" },
+    { name = "numpy" },
+    { name = "scikit-learn" },
+    { name = "scipy" },
+    { name = "tokenizers" },
+    { name = "torch" },
+    { name = "tqdm" },
+    { name = "transformers" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/59/867381b1414a975da6c9953f48a07c05cb0629305e2d37c9bcc9764367b2/sentence_transformers-5.7.0.tar.gz", hash = "sha256:fd8c8fc35e6323631dff9f3760969ebf7980dc3cfda0ab1354bc6a774cc0e5d8", size = 466382, upload-time = "2026-08-06T12:12:33.371Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e8/c8/f63d99e354532f5b83e735dd1e001bda92495fbfde934f65d924abf2b071/sentence_transformers-5.7.0-py3-none-any.whl", hash = "sha256:b78141da3d8137e70d965866e2ca43190b9266f3d4d8752e250ded75e7136730", size = 611333, upload-time = "2026-08-06T12:12:31.881Z" },
 ]
 
 [[package]]
