@@ -8,9 +8,9 @@ from config.config_validator import param_config
 
 load_dotenv()
 
-app_param = param_config.rag_app
+app_params = param_config.rag_app
 
-llm = ChatOpenAI(model=app_param.llm,temperature=0)
+llm = ChatOpenAI(model=app_params.llm,temperature=0)
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent

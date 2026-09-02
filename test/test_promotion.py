@@ -14,10 +14,10 @@ TARGET_STAGE = "staging"
 
 def get_latest_runid(path: Path | str):
     if isinstance(path,str):
-        json_path = Path(path)
+        path = Path(path)
 
-    if json_path.exists():
-        with open(json_path,"r") as file:
+    if path.exists():
+        with open(path,"r") as file:
             file_data = json.load(file)
             run_id = file_data[-1]["run_id"]
             return run_id

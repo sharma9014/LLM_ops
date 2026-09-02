@@ -91,7 +91,7 @@ input_guardrails = AsyncGuard().use(
 )
 
 async def validate_input(query:str) -> ValidationOutcome:
-    input_guardrails.validate(query)
+    return await input_guardrails.validate(query)
 
 # --- Layer 2: retrieval guardrails (retrieved context, before augmentation)
 
@@ -101,7 +101,7 @@ retrival_guard = AsyncGuard().use(
 )
 
 async def validate_retrieval(context:str) -> ValidationOutcome:
-    retrival_guard.validate(context)
+     return await retrival_guard.validate(context)
 
 # --- Layer 3: output guardrails (generated response, before it's returned)
 

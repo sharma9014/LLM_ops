@@ -8,11 +8,11 @@
         "Correctness ": 0.01527525231651948
     },
     "historical_threshold": {
-        "Contextual Relevancy": 0.0888631907297204,
-        "Contextual Recall": 0.03868677637987778,
-        "Contextual Precision": 0.030605010483034736,
-        "Faithfulness": 0.02258317958127245,
-        "Answer Relevancy": 0.027141603981096354,
-        "Correctness ": 0.0585377371160405
+        "Contextual Relevancy": 0.08679477710861026,
+        "Contextual Recall": 0.0355902608401044,
+        "Contextual Precision": 0.02828427124746189,
+        "Faithfulness": 0.020701966780270645,
+        "Answer Relevancy": 0.026992062325273094,
+        "Correctness ": 0.06403124237432847
     }
 }

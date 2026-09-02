@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 import requests
 
-API_BASE_URL = os.environ.get("API_BASE_URL", "")
+API_BASE_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:8000")
 
 def stream_chat(query: str) -> Iterator[str]:
     with requests.post(f"{API_BASE_URL}/chat",
