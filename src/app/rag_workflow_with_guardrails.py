@@ -1,22 +1,37 @@
 import asyncio
+from logging import getLogger, StreamHandler, Formatter, INFO
 from typing import TypedDict, Literal
-from guardrails.errors import ValidationError
 
+from guardrails.errors import ValidationError
+from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.documents import Document
-from langgraph.graph import StateGraph, START, END
-from app.guardrails import validate_input, validate_output, validate_retrieval
-from app.clients import logger, llm, app_param
-from app.vector_store import get_retriver
-
 from langfuse import get_client
+from langgraph.graph import END, START, StateGraph
 
+from app.clients import app_params, llm
+from app.guardrails import validate_input, validate_output, validate_retrieval
+from app.vector_store import get_retriever
+
+# dedicated logger for the guardrailed graph -- same handler/format setup as
+# app.clients, only the name differs so its records are attributable to this file
+logger = getLogger(name="rag app with guardrails")
+handler = StreamHandler()
+logger.addHandler(handler)
+logger.setLevel(INFO)
+logger.propagate = False
+formatter = Formatter(fmt="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+handler.setFormatter(fmt=formatter)
+
+# langfuse client
 langfuse = get_client()
 
-system_prompt = langfuse.get_prompt(name="rag_app_system_prompt",
-                             type="text",
-                             label=app_param.prompt_label)
+# load system prompt
+system_prompt = langfuse.get_prompt(
+    name="rag_app_system_prompt",
+    type="text",
+    label=app_params.prompt_label
+)
 
 CRITICAL_FALLBACK_MESSAGE = (
     "Something went wrong while processing your request and it could not be "
@@ -27,130 +42,156 @@ SOFT_FALLBACK_MESSAGE = (
     "rephrase it or ask something more specific?"
 )
 
-class GuardrailRAGState(TypedDict):
-    query:str
-    context:str
-    retrieved_docs:list[Document]
-    response:str
+
+class GuardrailedRAGState(TypedDict):
+
+    query: str
+    retrieved_docs: list[Document]
+    context: str
+    prompt: ChatPromptTemplate
+    response: str
     guardrail_status: Literal["ok", "exception", "refrain"]
     guardrail_stage: Literal["input", "retrieval", "output"]
     guardrail_message: str
 
-def retrieve(state:GuardrailRAGState) -> dict:
+
+def retrieve(state: GuardrailedRAGState) -> dict:
     query = state["query"]
-    retrieved_docs = get_retriver().invoke(query)
+    retriever = get_retriever()
+    retrieved_docs = retriever.invoke(query)
 
-    context = "\n\n".join([chunk.page_content for chunk in retrieved_docs])
+    context = "\n\n".join([doc.page_content for doc in retrieved_docs])
+    return {"retrieved_docs": retrieved_docs,
+            "context": context}
 
-    return {"context": context,
-            "retrieved_docs":retrieved_docs}
 
-def augment(state:GuardrailRAGState) -> dict:
-    prompt = ChatPromptTemplate.from_message([
-        ("system",system_prompt.prompt),
-        ("user", "context: {context} \n\n query:{query}")
+def augmentation(state: GuardrailedRAGState) -> dict:
+
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", system_prompt.prompt),
+        ("human", "context: {context}\n\nquery: {query}")
     ])
 
-    return {"prompt":prompt}
+    return {"prompt": prompt}
 
-def generation(state:GuardrailRAGState) -> dict:
+
+def generation(state: GuardrailedRAGState) -> dict:
+
     query = state["query"]
     context = state["context"]
     prompt = state["prompt"]
 
-    chain = prompt | llm | StrOutputParser()
+    rag_chain = prompt | llm | StrOutputParser()
+    response = rag_chain.invoke({"context": context, "query": query})
 
-    response = chain.invoke({"context":context,"query":query})
+    return {"response": response}
 
-    return {"response":response}
 
-def input_guardrails_node(state:GuardrailRAGState) -> dict:
+def input_guardrail_node(state: GuardrailedRAGState) -> dict:
+    query = state["query"]
     try:
-        query = state["query"]
         outcome = asyncio.run(validate_input(query))
-
     except ValidationError as e:
+        logger.error(f"[input_guardrail] exception: {e}")
         return {
-            "guardrail_status":"exception",
-            "guardrail_stage" : "input",
-            "guardrail_message": str(e)
+            "guardrail_status": "exception",
+            "guardrail_stage": "input",
+            "guardrail_message": str(e),
         }
 
     if not outcome.validation_passed:
-
+        logger.warning(f"[input_guardrail] refrain: {outcome.error}")
         return {
-            "guardrail_status":"refrain",
-            "guardrail_stage" : "input",
+            "guardrail_status": "refrain",
+            "guardrail_stage": "input",
             "guardrail_message": outcome.error or "Input failed validation.",
         }
 
+    # GuardrailsPII uses on_fail="fix" -- validated_output carries the
+    # PII-redacted query. Forward it so every downstream node retrieves
+    # and generates against the redacted text, not the raw original.
     return {
-         "query": outcome.validated_output or query,
-         "guardrail_status":"ok",
-         "guardrail_stage" : "input",
-         "guardrail_message": ""
+        "query": outcome.validated_output or query,
+        "guardrail_status": "ok",
+        "guardrail_stage": "input",
+        "guardrail_message": "",
     }
 
-def retrieval_guardrails_node(state:GuardrailRAGState) -> dict:
+
+def retrieval_guardrail_node(state: GuardrailedRAGState) -> dict:
+    context = state["context"]
+
+    # RedundantSentences (guardrails_ai hub validator) indexes into
+    # sentence_split(value)[0] unconditionally, which raises a raw
+    # IndexError -- not guardrails.errors.ValidationError -- on empty
+    # input. An empty context (retriever returned no docs) means there's
+    # nothing to validate anyway, so short-circuit to refrain.
+    if not context.strip():
+        logger.warning("[retrieval_guardrail] refrain: no documents retrieved")
+        return {
+            "guardrail_status": "refrain",
+            "guardrail_stage": "retrieval",
+            "guardrail_message": "No relevant documents were retrieved.",
+        }
+
     try:
-        context = state["context"]
         outcome = asyncio.run(validate_retrieval(context))
-
     except ValidationError as e:
+        logger.error(f"[retrieval_guardrail] exception: {e}")
         return {
-            "guardrail_status":"exception",
-            "guardrail_stage" : "retrieval",
-            "guardrail_message": str(e)
+            "guardrail_status": "exception",
+            "guardrail_stage": "retrieval",
+            "guardrail_message": str(e),
         }
 
     if not outcome.validation_passed:
-
+        logger.warning(f"[retrieval_guardrail] refrain: {outcome.error}")
         return {
-            "guardrail_status":"refrain",
-            "guardrail_stage" : "retrieval",
-            "guardrail_message": outcome.error or "Retrieval failed validation.",
+            "guardrail_status": "refrain",
+            "guardrail_stage": "retrieval",
+            "guardrail_message": outcome.error or "Retrieved context failed validation.",
         }
 
     return {
-         "guardrail_status":"ok",
-         "guardrail_stage" : "retrieval",
-         "guardrail_message": ""
+        "guardrail_status": "ok",
+        "guardrail_stage": "retrieval",
+        "guardrail_message": "",
     }
 
-def output_guardrails_node(state:GuardrailRAGState) -> dict:
+
+def output_guardrail_node(state: GuardrailedRAGState) -> dict:
+    response = state["response"]
+    query = state["query"]
     try:
-        docs = [doc.page_content for doc in state["retrieved_docs"]]
-        query = state["query"]
-        response = state["response"]
-        outcome = asyncio.run(validate_output(query=query,
-                                              response=response,
-                                              sources=docs))
-
+        outcome = asyncio.run(validate_output(response, query=query))
     except ValidationError as e:
+        logger.error(f"[output_guardrail] exception: {e}")
         return {
-            "guardrail_status":"exception",
-            "guardrail_stage" : "output",
-            "guardrail_message": str(e)
+            "guardrail_status": "exception",
+            "guardrail_stage": "output",
+            "guardrail_message": str(e),
         }
 
     if not outcome.validation_passed:
-
+        logger.warning(f"[output_guardrail] refrain: {outcome.error}")
         return {
-            "guardrail_status":"refrain",
-            "guardrail_stage" : "output",
-            "guardrail_message": outcome.error or "Output failed validation.",
+            "guardrail_status": "refrain",
+            "guardrail_stage": "output",
+            "guardrail_message": outcome.error or "Response failed validation.",
         }
 
     return {
-         "guardrail_status":"ok",
-         "guardrail_stage" : "output",
-         "guardrail_message": ""
+        "guardrail_status": "ok",
+        "guardrail_stage": "output",
+        "guardrail_message": "",
     }
 
-def guardrail_router(state:GuardrailRAGState) -> str:
+
+def guardrail_router(state: GuardrailedRAGState) -> str:
     return state["guardrail_status"]
 
-def error_fallback_node(state: GuardrailRAGState) -> dict:
+
+def error_fallback_node(state: GuardrailedRAGState) -> dict:
     logger.error(
         f"[error_fallback] stage={state.get('guardrail_stage')} "
         f"message={state.get('guardrail_message')}"
@@ -161,7 +202,7 @@ def error_fallback_node(state: GuardrailRAGState) -> dict:
     }
 
 
-def soft_fallback_node(state: GuardrailRAGState) -> dict:
+def soft_fallback_node(state: GuardrailedRAGState) -> dict:
     logger.warning(
         f"[soft_fallback] stage={state.get('guardrail_stage')} "
         f"message={state.get('guardrail_message')}"
@@ -171,48 +212,45 @@ def soft_fallback_node(state: GuardrailRAGState) -> dict:
         "retrieved_docs": state.get("retrieved_docs", []),
     }
 
-# build graph
 
-graph_builder = StateGraph(GuardrailRAGState)
+# create the graph
+graph_builder = StateGraph(GuardrailedRAGState)
 
-graph_builder.add_node("input_guardrail", input_guardrails_node)
+graph_builder.add_node("input_guardrail", input_guardrail_node)
 graph_builder.add_node("retrieve", retrieve)
-graph_builder.add_node("retrieve_guardrail", retrieval_guardrails_node)
-graph_builder.add_node("augment", augment)
+graph_builder.add_node("retrieval_guardrail", retrieval_guardrail_node)
+graph_builder.add_node("augmentation", augmentation)
 graph_builder.add_node("generation", generation)
-graph_builder.add_node("output_guardrail", output_guardrails_node)
+graph_builder.add_node("output_guardrail", output_guardrail_node)
 graph_builder.add_node("error_fallback", error_fallback_node)
 graph_builder.add_node("soft_fallback", soft_fallback_node)
 
-graph_builder.add_edge(START,"input_guardrail")
+graph_builder.add_edge(START, "input_guardrail")
 
 graph_builder.add_conditional_edges(
     "input_guardrail",
     guardrail_router,
-    {"ok":"retrieve", "exception":"error_fallback", "refrain":"soft_fallback"})
+    {"ok": "retrieve", "exception": "error_fallback", "refrain": "soft_fallback"},
+)
 
-graph_builder.add_edge("retrieve","retrieve_guardrail")
-
+graph_builder.add_edge("retrieve", "retrieval_guardrail")
 
 graph_builder.add_conditional_edges(
-    "retrieve_guardrail",
+    "retrieval_guardrail",
     guardrail_router,
-    {"ok":"augment", "exception":"error_fallback", "refrain":"soft_fallback"})
+    {"ok": "augmentation", "exception": "error_fallback", "refrain": "soft_fallback"},
+)
 
-graph_builder.add_edge("augment","generation")
-graph_builder.add_edge("generation","output_guardrail")
-
+graph_builder.add_edge("augmentation", "generation")
+graph_builder.add_edge("generation", "output_guardrail")
 
 graph_builder.add_conditional_edges(
     "output_guardrail",
     guardrail_router,
-    {"ok":END, "exception":"error_fallback", "refrain":"soft_fallback"})
+    {"ok": END, "exception": "error_fallback", "refrain": "soft_fallback"},
+)
 
-
-graph_builder.add_edge("error_fallback",END)
-graph_builder.add_edge("soft_fallback",END)
+graph_builder.add_edge("error_fallback", END)
+graph_builder.add_edge("soft_fallback", END)
 
 graph = graph_builder.compile()
-
-
-

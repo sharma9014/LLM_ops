@@ -4,7 +4,7 @@ from app.clients import REPO_ROOT, logger
 from app.vector_store import (
     PROCESSED_TRANSCRIPT_DIR,
     vs,
-    app_param,
+    app_params,
     chunk_size,
     chunk_overlap,
     upsert_documents
@@ -32,7 +32,7 @@ def count_chunk() -> ChunkCountResponse:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to count chunks in the vector store.",
         ) from e
-    return ChunkCountResponse(collection=app_param.collection_name, count=count)
+    return ChunkCountResponse(collection=app_params.collection_name, count=count)
 
 @router.get("/transcripts/sync",response_model=TranscriptSyncResponse)
 def sync_transcripts() -> TranscriptSyncResponse:

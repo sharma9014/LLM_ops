@@ -1,0 +1,42 @@
+{
+  "fce7983a-09cc-4e55-927c-a0c7075783ef": {
+    "id": "fce7983a-09cc-4e55-927c-a0c7075783ef",
+    "name": "LLM Evaluation Overview",
+    "created_at": "2026-09-03T10:48:46.875936",
+    "is_named": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "telll me about LLM evals"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "tell me about llm"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: 500 Server Error: Internal Server Error for url: http://127.0.0.1:8000/chat"
+      },
+      {
+        "role": "user",
+        "content": "what is llmops"
+      },
+      {
+        "role": "assistant",
+        "content": "Could not reach the backend: Response ended prematurely"
+      },
+      {
+        "role": "user",
+        "content": "what is llmops"
+      },
+      {
+        "role": "assistant",
+        "content": "LLM Ops is the practices and tools for developing, deploying, and managing LLMs in production. It covers things like addressing, fine-tuning, prompt engineering, evaluation, and AI governance. LLM Ops is centered on LLM-based applications (not general ML) and evolved from DevOps and MLOps\u2014using the same \"ops\" idea but focused on LLM-specific use cases. "
+      }
+    ]
+  }
+}

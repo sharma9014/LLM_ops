@@ -7,14 +7,14 @@ from fastapi import APIRouter, HTTPException, status
 from app.clients import logger
 from fastapi.responses import StreamingResponse
 from app.rag_workflow_with_guardrails import graph
-from app.vector_store import app_param, vs
+from app.vector_store import app_params, vs
 from api.schemas import ChatRequest, UploadedFilesResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 def stream_response(text:str):
-    for word in text.split(""):
-        yield word + ""
+    for word in text.split(" "):
+        yield word + " "
         time.sleep(0.02)
 
 @router.post("")
@@ -31,13 +31,13 @@ def chat(request:ChatRequest) -> StreamingResponse:
     return StreamingResponse(stream_response(response_text),media_type="text/plain")
 
 def natural_sort_key(filename: str) -> list[int | str]:
-    [int(part) if part.isDigit() else part for part in re.split(r"\d+",filename)]
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", filename)]
 
 
 @router.get("/files",response_model=UploadedFilesResponse)
 def list_uploaded_files() -> UploadedFilesResponse:
     try:
-        records = vs.get(include=["metadata"])
+        records = vs.get(include=["metadatas"])
     except Exception as e:
          logger.error(f"[chat] failed to read vector store: {e}")
          raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -53,7 +53,7 @@ def list_uploaded_files() -> UploadedFilesResponse:
     )
 
     return UploadedFilesResponse(
-        collection=app_param.collection_name,
+        collection=app_params.collection_name,
         unique_files=len(filenames),
         filenames=filenames)
 
