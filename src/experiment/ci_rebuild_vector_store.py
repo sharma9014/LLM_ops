@@ -22,6 +22,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from app.vector_store import PROCESSED_TRANSCRIPT_DIR
+
 # load the api keys (OPENAI_API_KEY -- needed to embed)
 load_dotenv()
 
@@ -46,7 +48,7 @@ def main() -> None:
         logger.info("No existing vector store to remove")
 
     from app.vector_store import (
-        PROCESSED_TRANSCRIPTS_DIR,
+        PROCESSED_TRANSCRIPT_DIR,
         chunk_overlap,
         chunk_size,
         upsert_documents,
@@ -55,7 +57,7 @@ def main() -> None:
 
     RAW_TRANSCRIPTS_DIR = ROOT_DIR / "data" / "raw"
 
-    load_and_clean_transcripts(RAW_TRANSCRIPTS_DIR, PROCESSED_TRANSCRIPTS_DIR)
+    load_and_clean_transcripts(RAW_TRANSCRIPTS_DIR, PROCESSED_TRANSCRIPT_DIR)
     logger.info("Transcripts cleaned")
 
     stats = upsert_documents(chunk_size, chunk_overlap)
