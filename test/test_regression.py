@@ -12,7 +12,7 @@ threshold_values_path = ROOT_DIR / "thresholds.json"
 MULTIPLIER = 2
 
 
-def load_thresholds(thresholds_type: Literal["noise_threshold", "historical_threshold"], thresholds_path: Path | str) -> dict:
+def load_thresholds(thresholds_type: Literal["noise_threshold"], thresholds_path: Path | str) -> dict:
     if isinstance(thresholds_path, str):
             thresholds_path= Path(thresholds_path)
         
@@ -32,9 +32,6 @@ mlflow.set_tracking_uri("https://dagshub.com/sharma9014/LLM_ops.mlflow")
 experiment_id = mlflow.get_experiment_by_name("LLMOps-app").experiment_id
 
 latest_metrics = get_run_by_stage(experiment_id, CHALLENGER).data.metrics
-
-historical_thresholds = load_thresholds(thresholds_type="historical_threshold",
-                                        thresholds_path=threshold_values_path)
 
 noise_thresholds = load_thresholds(thresholds_type="noise_threshold",
                                    thresholds_path=threshold_values_path)
@@ -57,11 +54,13 @@ def test_similar_metric_names():
                          argvalues=latest_metrics_names)
 def test_regression_on_metrics(metric: str):
 
-    historical_threshold = MULTIPLIER * historical_thresholds[metric]
     noise_threshold = MULTIPLIER * noise_thresholds[metric]
-    stage_value = champion_metrics[metric]
+    champion_value = champion_metrics[metric]
     latest_value = latest_metrics[metric]
     
-    lower_bound = stage_value - (historical_threshold + noise_threshold)
-    assert latest_value > lower_bound, f"Metric {metric} Regressed"
+    lower_bound = champion_value -  noise_threshold
+    assert latest_value >= lower_bound, (
+        f"Metric {metric!r} regressed: challenger={latest_value:.4f} < "
+        f"champion={champion_value:.4f} - {MULTIPLIER} * noise({noise_threshold:.4f}) = {lower_bound:.4f}"
+    )
     
