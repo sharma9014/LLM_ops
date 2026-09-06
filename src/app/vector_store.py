@@ -106,3 +106,7 @@ def upsert_documents(chunk_size:int,
         "chunks_added": len(to_embed_chunks),
         "skipped_files": skipped_files,
     }
+
+if __name__ == "__main__":
+    stats = upsert_documents(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    print(stats)

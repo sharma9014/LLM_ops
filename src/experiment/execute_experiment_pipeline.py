@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
     # set experiment name
 
-    mlflow.set_experiment("rag-app-exp")
+    mlflow.set_experiment("LLMOps-app")
 
     # ------ do the logging -----
 with mlflow.start_run() as run:
@@ -122,8 +122,8 @@ with mlflow.start_run() as run:
 
     # paths for file
 
-    result_dir = ROOT_DIR / "reports" / "evaluation_results"
-    report_dir = ROOT_DIR / "reports" / "evaluation_report"
+    result_dir = ROOT_DIR / "report" / "evaluation_results"
+    report_dir = ROOT_DIR / "report" / "evaluation_report"
 
     print(f"resulted dir is path :  {result_dir}")
 
@@ -165,7 +165,9 @@ with mlflow.start_run() as run:
         mlflow.log_artifact(code_file,"code")
 
     # set tags
-    mlflow.set_tag("phase","historical_threshold")
+    mlflow.set_tag("phase","noise_threshold")
+
+    #mlflow.set_tag("stage","challenger")
 
     # track run id
     run_id = run.info.run_id

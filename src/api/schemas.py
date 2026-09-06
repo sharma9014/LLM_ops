@@ -33,6 +33,21 @@ class DependencyHealthResponse(BaseModel):
         else:
             return "unhealthy"
 
+class SerializedDocument(BaseModel):
+    page_content: str
+    metadata: dict
+
+class DebugRAGStateResponse(BaseModel):
+    query: str
+    retrieved_docs: list[SerializedDocument] = []
+    context: str | None = None
+    prompt: str  | None = None  # str(ChatPromptTemplate) -- not JSON-native otherwise
+    response: str | None = None
+
+class DebugGuardrailedRAGStateResponse(DebugRAGStateResponse):
+    guardrail_status: str | None = None
+    guardrail_stage: str | None = None
+    guardrail_message: str | None = None
 
 class ChatRequest(BaseModel):
     query: str

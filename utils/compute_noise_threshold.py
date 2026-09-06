@@ -46,7 +46,7 @@ dagshub.init(repo_owner='sharma9014', repo_name='LLM_ops', mlflow=True)
 
 mlflow.set_tracking_uri("https://dagshub.com/sharma9014/LLM_ops.mlflow")
 
-experiment_id = mlflow.get_experiment_by_name("rag-app-exp").experiment_id
+experiment_id = mlflow.get_experiment_by_name("LLMOps-app").experiment_id
 
 all_metrics = get_metrics_from_runs(tag_name="noise_threshold",experiment_id=experiment_id)
 
