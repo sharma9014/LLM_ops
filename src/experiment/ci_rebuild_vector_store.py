@@ -22,8 +22,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from app.vector_store import PROCESSED_TRANSCRIPT_DIR
-
 # load the api keys (OPENAI_API_KEY -- needed to embed)
 load_dotenv()
 
