@@ -100,7 +100,7 @@ jobs:
 
       - name: Run regression gate
         id: regression
-        run: uv run pytest tests/test_regression.py -v
+        run: uv run pytest test/test_regression.py -v
 
       - name: Reject challenger on regression failure
         if: always() && steps.regression.outcome == 'failure'
@@ -135,7 +135,7 @@ jobs:
 
       - name: Run promotion gate
         id: promotion
-        run: uv run pytest tests/test_promotion.py -v
+        run: uv run pytest test/test_promotion.py -v
 
       - name: Reject challenger on promotion failure
         if: always() && steps.promotion.outcome == 'failure'
