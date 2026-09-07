@@ -167,7 +167,7 @@ with mlflow.start_run() as run:
     # set tags
     mlflow.set_tag("phase","noise_threshold")
 
-    mlflow.set_tag("stage","challenger")
+    #mlflow.set_tag("stage","challenger")
 
     # track run id
     run_id = run.info.run_id
