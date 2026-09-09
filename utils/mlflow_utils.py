@@ -95,8 +95,8 @@ def promote_challenger(experiment_id:str) -> tuple[str, str]:
     champion = get_run_by_stage(experiment_id=experiment_id, stage_name=CHAMPION)
     challenger = get_run_by_stage(experiment_id=experiment_id, stage_name=CHALLENGER)
 
-    set_stage(challenger.info.run_id, ARCHIVED)
-    set_stage(champion.info.run_id, CHAMPION)
+    set_stage(champion.info.run_id, ARCHIVED)
+    set_stage(challenger.info.run_id, CHAMPION)
 
     remaining = find_run_by_stage(experiment_id=experiment_id, stage_name=CHAMPION)
     if len(remaining) != 1:

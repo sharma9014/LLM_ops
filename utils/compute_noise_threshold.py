@@ -9,18 +9,22 @@ ROOT_DIR = Path(__file__).parent.parent
 
 THRESH_PATH = ROOT_DIR/ "thresholds.json"
 
-def save_thresholds(json_path,stds):
+def save_thresholds(json_path, stds, historical_thresholds = None):
+    # read thresholds
     if json_path.exists():
-        with open(json_path,"r") as file:
-            thresholds = json.load(file).get("noise_threshold")
-            historical_thresholds = json.load(file).get("historical_threshold",None)
+        with open(json_path, "r") as file:
+            thresholds = json.load(file)
+            noise_thresholds = thresholds.get("noise_thresholds")
+            historical_thresholds = thresholds.get("historical_thresholds")
+            
+    # new thresholds
+    new_thresholds = {}
+    new_thresholds["noise_thresholds"] = stds
+    new_thresholds["historical_thresholds"] = historical_thresholds
     
-    thresholds = {}
-    thresholds["noise_threshold"] = stds
-    #thresholds["historical_thresholds"] = historical_thresholds
-
-    with open(json_path,"w") as file:
-        json.dump(thresholds,file,indent=4)
+    # save thresholds    
+    with open(json_path, "w") as file:
+        json.dump(new_thresholds, file, indent=4)
 
 
 def calculate_noise_threshold(metrics:list[dict[str,float]]):
