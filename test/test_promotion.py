@@ -13,7 +13,7 @@ NOISE_MULTIPLIER = 2
 MIN_METRICS_TO_PASS = 4
 
 
-def load_thresholds(thresholds_type: Literal["noise_threshold"], thresholds_path: Path | str) -> dict:
+def load_thresholds(thresholds_type: Literal["noise_thresholds"], thresholds_path: Path | str) -> dict:
     if isinstance(thresholds_path, str):
             thresholds_path= Path(thresholds_path)
 
@@ -34,7 +34,7 @@ experiment_id = mlflow.get_experiment_by_name("LLMOps-app").experiment_id
 
 latest_metrics = get_run_by_stage(experiment_id, CHALLENGER).data.metrics
 
-noise_thresholds = load_thresholds(thresholds_type="noise_threshold",
+noise_thresholds = load_thresholds(thresholds_type="noise_thresholds",
                                    thresholds_path=threshold_values_path)
 
 champion_metrics = get_metrics_from_stage(stage_name=CHAMPION,
