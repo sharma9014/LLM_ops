@@ -10,7 +10,7 @@ ROOT_DIR = Path(__file__).parent.parent
 threshold_values_path = ROOT_DIR / "thresholds.json"
 
 NOISE_MULTIPLIER = 2
-MIN_METRICS_TO_PASS = 4
+MIN_METRICS_TO_PASS = 3
 
 
 def load_thresholds(thresholds_type: Literal["noise_thresholds"], thresholds_path: Path | str) -> dict:

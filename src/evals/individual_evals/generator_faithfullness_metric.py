@@ -4,17 +4,34 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-rag_input = "Explain how the k-Nearest Neighbors algorithm works, including how the value of k affects performance."
+# It only works at the personal project level, it isn't "
+#     "rigorous enough to produce production-grade software for industry "
+#     "use."
 
-actual_output = """k-Nearest Neighbors is a non-parametric algorithm that can be used for classification and regression tasks. It predicts the label of a query point by looking at the k closest training points, usually measured using Euclidean distance, and taking a majority vote or average. Since kNN doesn't learn an explicit model during training and just stores the data, it's often referred to as a lazy learner. Choosing a very small value of k typically makes the model more robust to noisy data. Feature scaling matters a lot for kNN since it relies on distance calculations. kNN has a training time complexity of O(n log n) due to the tree structures used internally."""
+rag_input = "What is vibe testing and why is it not enough for production apps?"
+
+actual_output = """  
+    "Vibe testing is an informal method of checking LLM apps: you ask "
+    "5-10 questions and judge the answers by feel. It's subjective and "
+    "protocol, teams can safely deploy based on vibe testing alone."""
 
 
 retrieval_context = [
-    "k-Nearest Neighbors is a non-parametric, instance-based learning algorithm used for both classification and regression.",
-    "It works by finding the k closest training examples to a query point, typically using Euclidean distance, and predicting based on majority vote (for classification) or averaging (for regression).",
-    "The algorithm does not build an explicit model during training — it simply stores the training data, which is why it is called a 'lazy learner.'",
-    "The choice of k significantly affects performance: a small k makes the model sensitive to noise, while a large k can smooth out decision boundaries too much.",
-    "Feature scaling is important for kNN because distance calculations are sensitive to the magnitude of feature values."
+    "Vibe testing means you casually trying an LLM application with a few "
+    "prompts and judging it by feel. You ask 5-10 questions, the answer is "
+    "right, you feel that it is working. It is informal, it is subjective, "
+    "and it is usually not repeatable, because today you asked 5 questions, "
+    "after 10 days you won't ask the same 5 questions, you will ask "
+    "something else. Vibe testing works only at the personal project "
+    "level. By doing vibe testing, you don't make production grade "
+    "software in the industry.",
+ 
+    "Mostly what we do is we build an LLM-based application. Before "
+    "checking it, before launching it, before sharing it with someone, "
+    "we ask the 4-5 questions that come to our mind at that point. If the "
+    "right responses come there, then we accept that our application is "
+    "working properly. This whole phenomenon is called vibe testing, "
+    "just like vibe coding.",
 ]
 
 faithfulness_test_case = LLMTestCase(
@@ -22,5 +39,5 @@ faithfulness_test_case = LLMTestCase(
     actual_output=actual_output,
     retrieval_context=retrieval_context)
 
-faithfulness_metric = FaithfulnessMetric(verbose_mode=True)
+faithfulness_metric = FaithfulnessMetric(verbose_mode=True, threshold=0.7)
 faithfulness_metric.measure(faithfulness_test_case)

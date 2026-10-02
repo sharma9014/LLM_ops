@@ -4,17 +4,27 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-rag_input =  "What is boosting in machine learning and how does it work?"
+#  "In practice, vibe testing works like this: before launching an LLM "
+#     "application, someone informally asks 4-5 questions they think of "
+#     "at that moment. If the responses seem right, they conclude the app "
+#     "is working. It's not planned or systematic, it's just a quick "
+#     "gut-check."
 
-actual_ouput = """Boosting is an ensemble technique that combines multiple weak learners to form a strong learner. 
-It trains models sequentially, where each new model focuses on correcting the errors made by the previous ones. 
-AdaBoost was one of the first popular boosting algorithms. Random Forests, on the other hand, build trees independently and 
-average their results. Gradient Boosting uses gradient descent to minimize a loss function when adding new learners."""
+rag_input =  "How is vibe testing usually done in practice?"
+
+actual_ouput = """
+    "Let me tell you about the history of software testing in general. "
+    "Automated testing began in the 1980s alongside the rise of unit "
+    "testing frameworks. Companies like IBM were early pioneers of "
+    "formal QA processes. Over the following decades, testing practices "
+    "evolved through waves of agile methodology, DevOps, and continuous "
+    "integration pipelines, which now dominate modern software "
+    "engineering organizations worldwide."""
 
 answer_relevancy_test_case = LLMTestCase(
     input=rag_input,
     actual_output=actual_ouput)
 
-relevancy_metric = AnswerRelevancyMetric(verbose_mode=True)
+relevancy_metric = AnswerRelevancyMetric(verbose_mode=True, threshold=0.7)
 
 relevancy_metric.measure(answer_relevancy_test_case)
