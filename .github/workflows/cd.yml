@@ -38,6 +38,14 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      - name: Free up runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6 # v6.2.4
         with:
@@ -74,6 +82,9 @@ jobs:
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ steps.vars.outputs.sha }}
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:latest
+      
+      - name: Clean up build cache
+        run: docker buildx prune -af
 
       - name: Build & push frontend image
         uses: docker/build-push-action@v7
