@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REGION=ap-south-1
-ACCOUNT_ID=891377050051
+ACCOUNT_ID=660140202543
 SECRET_ID=api-keys
 APP_DIR=/opt/campusx-rag
 APP_USER=ubuntu
