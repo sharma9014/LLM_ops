@@ -234,3 +234,7 @@ python-imports-explained.md
 # runner-generated ones.
 reports/evaluation_report/
 reports/evaluation_results/
+
+__pycache__/
+*.pyc
+saved-embeddings/
