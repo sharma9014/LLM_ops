@@ -6,7 +6,7 @@ set -euo pipefail
 
 REGION=ap-south-1
 ACCOUNT_ID=660140202543
-SECRET_ID=api-keys
+SECRET_ID=Application_test
 APP_DIR=/opt/campusx-rag
 APP_USER=ubuntu
 ECR_REGISTRY="${ACCOUNT_ID}.dkr.ecr.${REGION}.amazonaws.com"
