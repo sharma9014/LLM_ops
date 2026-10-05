@@ -37,7 +37,8 @@ def chat(request: ChatRequest) -> StreamingResponse:
     # the raw graph state become the trace I/O -- that state carries
     # non-serializable objects (e.g. ChatPromptTemplate) and internal fields
     # no one needs to see at the trace level.
-    with langfuse.start_as_current_observation(
+    try:
+     with langfuse.start_as_current_observation(
         as_type="span",
         name="chat-response",
         input=request.query,
@@ -46,20 +47,19 @@ def chat(request: ChatRequest) -> StreamingResponse:
             session_id=request.session_id,
             trace_name="chat-response",
         ):
-            try:
-                result = graph.invoke(
-                    {"query": request.query},
-                    config={"callbacks": [langfuse_handler], "run_name": "rag-graph"},
-                )
-            except Exception as e:
-                logger.error(f"[chat] graph invocation failed: {e}")
-                root_span.update(level="ERROR", status_message=str(e))
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail="Failed to process chat request.",
-                ) from e
+            result = graph.invoke(
+                {"query": request.query},
+                config={"callbacks": [langfuse_handler], "run_name": "rag-graph"},
+            )
         response_text = result["response"]
         root_span.update(output=response_text)
+    except Exception as e:
+     logger.exception(f"[chat] request failed: {e}")   # logs the FULL traceback
+     raise HTTPException(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        detail="Failed to process chat request.",
+     ) from e
+
     return StreamingResponse(stream_response(response_text), media_type="text/plain")
 
 
