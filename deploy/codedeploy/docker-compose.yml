@@ -19,8 +19,7 @@ services:
     env_file:
       - .env
     environment:
-      - LANGFUSE_TRACING_ENABLED=false
-      - OTEL_SDK_DISABLED=true
+      - LANGFUSE_TRACING_ENVIRONMENT=production
     restart: unless-stopped
 
   frontend:
