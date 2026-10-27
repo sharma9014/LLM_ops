@@ -32,21 +32,21 @@ vs = Chroma(collection_name=app_params.collection_name,
 # once per retrieved chunk, one after another. batch() fans the same calls out
 # across a thread pool (context and callbacks propagate), so retrieval waits
 # for the slowest chunk instead of the sum of all of them.
-class ParallelLLMChainExtractor(LLMChainExtractor):
+# class ParallelLLMChainExtractor(LLMChainExtractor):
 
-    def compress_documents(
-        self,
-        documents: Sequence[Document],
-        query: str,
-        callbacks: Callbacks | None = None,
-    ) -> Sequence[Document]:
-        inputs = [self.get_input(query, doc) for doc in documents]
-        outputs = self.llm_chain.batch(inputs, config={"callbacks": callbacks})
-        return [
-            Document(page_content=output, metadata=doc.metadata)
-            for doc, output in zip(documents, outputs)
-            if output
-        ]
+#     def compress_documents(
+#         self,
+#         documents: Sequence[Document],
+#         query: str,
+#         callbacks: Callbacks | None = None,
+#     ) -> Sequence[Document]:
+#         inputs = [self.get_input(query, doc) for doc in documents]
+#         outputs = self.llm_chain.batch(inputs, config={"callbacks": callbacks})
+#         return [
+#             Document(page_content=output, metadata=doc.metadata)
+#             for doc, output in zip(documents, outputs)
+#             if output
+#         ]
 
 
 def get_retriever():
@@ -57,7 +57,7 @@ def get_retriever():
     if app_params.contextual_compression:
         # compressor
         compression_llm = ChatOpenAI(model=app_params.compression_llm)
-        compressor = ParallelLLMChainExtractor.from_llm(compression_llm)
+        compressor = LLMChainExtractor.from_llm(compression_llm)
 
         # compression retriever
         compression_retriever = ContextualCompressionRetriever(
