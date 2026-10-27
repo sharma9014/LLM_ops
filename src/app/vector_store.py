@@ -6,6 +6,8 @@ from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_classic.retrievers.document_compressors import LLMChainExtractor
+from collections.abc import Sequence
+from langchain_core.callbacks import Callbacks
 
 from app.clients import logger, app_params, REPO_ROOT
 
@@ -26,21 +28,45 @@ vs = Chroma(collection_name=app_params.collection_name,
             embedding_function=embedder,
             persist_directory=VECTOR_STORE_DIR.as_posix())
 
+# The stock LLMChainExtractor.compress_documents() calls the compression LLM
+# once per retrieved chunk, one after another. batch() fans the same calls out
+# across a thread pool (context and callbacks propagate), so retrieval waits
+# for the slowest chunk instead of the sum of all of them.
+class ParallelLLMChainExtractor(LLMChainExtractor):
+
+    def compress_documents(
+        self,
+        documents: Sequence[Document],
+        query: str,
+        callbacks: Callbacks | None = None,
+    ) -> Sequence[Document]:
+        inputs = [self.get_input(query, doc) for doc in documents]
+        outputs = self.llm_chain.batch(inputs, config={"callbacks": callbacks})
+        return [
+            Document(page_content=output, metadata=doc.metadata)
+            for doc, output in zip(documents, outputs)
+            if output
+        ]
+
+
 def get_retriever():
-    retriver = vs.as_retriever(search_type=app_params.search_type,
-                               search_kwargs={"k":app_params.k})
+    # create the retriever
+    retriever = vs.as_retriever(search_type=app_params.search_type,
+                                search_kwargs={"k":app_params.k})
 
     if app_params.contextual_compression:
+        # compressor
         compression_llm = ChatOpenAI(model=app_params.compression_llm)
-        compressor = LLMChainExtractor.from_llm(compression_llm)
+        compressor = ParallelLLMChainExtractor.from_llm(compression_llm)
 
-        compression_retriver = ContextualCompressionRetriever(
+        # compression retriever
+        compression_retriever = ContextualCompressionRetriever(
             base_compressor=compressor,
-            base_retriever=retriver
+            base_retriever=retriever
         )
+        return compression_retriever
 
-        return compression_retriver
-    return retriver
+    return retriever
 
 def chunk_hash(content:str) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]

@@ -90,7 +90,7 @@ aws sts get-caller-identity
 ```bash
 sudo apt-get install jq
 aws secretsmanager get-secret-value \
-  --secret-id api-keys \
+  --secret-id Application_test \
   --region ap-south-1 \
   --query SecretString --output text \
   | jq -r 'to_entries[] | "\(.key)=\(.value)"' > /opt/campusx-rag/.env
@@ -120,7 +120,7 @@ aws s3 cp s3://llmops-rag-compose/docker-compose.yml /opt/campusx-rag/docker-com
 
 ```bash
 aws ecr get-login-password --region ap-south-1 \
-  | sudo docker login --username AWS --password-stdin 891377050051.dkr.ecr.ap-south-1.amazonaws.com
+  | sudo docker login --username AWS --password-stdin 660140202543.dkr.ecr.ap-south-1.amazonaws.com
 ```
 
 ```bash
